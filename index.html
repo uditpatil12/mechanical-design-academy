@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Mechanical Design Academy</title>
+
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="MechDesign">
+<meta name="theme-color" content="#4f46e5">
+
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@600;700&family=Poppins:wght@400;500;600;700&family=IBM+Plex+Mono:wght@500;600&display=swap');
+
+  :root{
+    --bg:#f5f6fb; --panel:#ffffff; --line:#e8eaf2;
+    --ink:#181a26; --sub:#565b72; --mute:#9297ab; --steel:#6b7086;
+    --primary:#4f46e5; --primary-soft:#eef0ff; --primary-dark:#4338ca;
+    --green:#16a34a; --green-soft:#eafaf0;
+    --red:#dc2626; --red-soft:#fdecec;
+    --shadow-sm:0 1px 2px rgba(24,26,38,0.04);
+    --shadow-md:0 8px 24px rgba(24,26,38,0.07);
+    --ease:cubic-bezier(.22,1,.36,1);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:var(--bg); color:var(--ink);
+    font-family:'Poppins',system-ui,sans-serif;
+    min-height:100vh; padding-bottom:40px;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  .display{font-family:'Josefin Sans',sans-serif;}
+
+  .header{
+    padding:24px 18px 18px;
+    background:linear-gradient(135deg,#4f46e5,#6a63ef);
+    background-image:
+      linear-gradient(135deg,#4f46e5,#6a63ef),
+      repeating-linear-gradient(0deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 1px, transparent 1px, transparent 24px),
+      repeating-linear-gradient(90deg, rgba(255,255,255,0.05) 0px, rgba(255,255,255,0.05) 1px, transparent 1px, transparent 24px);
+    border-radius:0 0 22px 22px;
+    box-shadow:var(--shadow-md);
+  }
+  .eyebrow{font-size:10.5px;letter-spacing:.14em;color:rgba(255,255,255,0.85);margin:0 0 6px;text-transform:uppercase;font-weight:600;}
+  h1{font-size:24px;font-weight:700;margin:0;letter-spacing:.01em;color:#fff;}
+
+  .tabs{
+    display:flex; gap:4px; overflow-x:auto; padding:12px 14px;
+    position:sticky; top:0; background:var(--bg); z-index:20;
+    position:relative; border-bottom:1px solid var(--line);
+  }
+  .tab-indicator{
+    position:absolute; top:6px; bottom:6px; left:0; width:0;
+    border-radius:20px; background:var(--primary-soft); z-index:0;
+    transition:transform .3s var(--ease), width .3s var(--ease);
+  }
+  .tab{
+    position:relative; z-index:1; display:flex; align-items:center; gap:5px; flex-shrink:0;
+    padding:8px 13px; border-radius:20px; border:none; background:transparent;
+    color:var(--sub); font-size:12px; font-weight:600; cursor:pointer;
+    white-space:nowrap; font-family:'Poppins',sans-serif;
+    transition:color .2s ease, transform .1s ease;
+  }
+  .tab.active{color:var(--primary);}
+  .tab:active{transform:scale(0.94);}
+
+  .wrap{max-width:640px;margin:0 auto;padding:18px 16px;}
+
+  @keyframes pageIn{ from{opacity:0; transform:translateY(8px);} to{opacity:1; transform:translateY(0);} }
+  .page-enter{animation:pageIn .32s var(--ease);}
+
+  .panel{
+    background:var(--panel); border:1px solid var(--line); border-radius:16px;
+    padding:16px; margin-bottom:10px; box-shadow:var(--shadow-sm);
+    transition:box-shadow .2s ease, transform .15s ease;
+  }
+  .pill{display:inline-block;font-size:10.5px;font-weight:700;padding:3px 10px;border-radius:20px;font-family:'IBM Plex Mono',monospace;}
+  .pill-primary{background:var(--primary-soft);color:var(--primary);}
+  .pill-steel{background:#eef0f4;color:var(--steel);}
+  .pill-green{background:var(--green-soft);color:var(--green);}
+
+  .row{
+    display:flex; justify-content:space-between; align-items:center; width:100%;
+    text-align:left; background:var(--panel); border:1px solid var(--line);
+    border-radius:14px; padding:14px 16px; cursor:pointer; margin-bottom:10px;
+    box-shadow:var(--shadow-sm);
+    transition:box-shadow .18s ease, transform .12s ease, border-color .18s ease;
+  }
+  .row:hover{box-shadow:var(--shadow-md); border-color:#d8dcf0;}
+  .row:active{transform:scale(0.98);}
+
+  .backbtn{background:none;border:none;color:var(--primary);font-size:13px;font-weight:600;cursor:pointer;padding:0 0 12px;display:block;transition:transform .1s ease;}
+  .backbtn:active{transform:translateX(-2px);}
+
+  .section{border-bottom:1px solid var(--line);}
+  .section-head{width:100%;display:flex;justify-content:space-between;align-items:center;background:none;border:none;color:var(--ink);padding:12px 2px;text-align:left;font-size:14px;font-weight:600;font-family:'Poppins',sans-serif;}
+  .section-body{padding-bottom:14px;font-size:14px;line-height:1.7;color:var(--sub);}
+
+  .opt{
+    text-align:left;padding:11px 14px;border-radius:12px;border:1.5px solid var(--line);
+    background:#fbfbfd;color:var(--ink);font-size:13.5px;cursor:pointer;width:100%;
+    margin-bottom:8px;display:block;font-family:'Poppins',sans-serif;
+    transition:background-color .22s ease, border-color .22s ease, transform .1s ease, box-shadow .22s ease;
+  }
+  .opt:active{transform:scale(0.98);}
+  .opt.correct{border-color:var(--green);background:var(--green-soft);font-weight:600;box-shadow:0 0 0 1px var(--green) inset;}
+  .opt.wrong{border-color:var(--red);background:var(--red-soft);box-shadow:0 0 0 1px var(--red) inset;}
+  .opt.disabled{pointer-events:none;}
+
+  .btn{
+    display:flex;align-items:center;justify-content:center;gap:8px;
+    background:var(--primary);color:#fff;border:none;padding:12px 18px;border-radius:12px;
+    font-weight:600;font-size:13.5px;cursor:pointer;font-family:'Poppins',sans-serif;
+    box-shadow:0 4px 14px rgba(79,70,229,0.28);
+    transition:transform .12s ease, box-shadow .2s ease, opacity .2s ease;
+    opacity:0; max-height:0; overflow:hidden; padding-top:0; padding-bottom:0; margin-top:0;
+  }
+  .btn.hidden{opacity:0;max-height:0;padding-top:0;padding-bottom:0;margin-top:0;pointer-events:none;}
+  .btn.shown{opacity:1;max-height:60px;padding-top:12px;padding-bottom:12px;margin-top:12px;transition:opacity .25s ease, transform .25s var(--ease), max-height .25s var(--ease), padding .25s var(--ease), margin .25s var(--ease);}
+  .btn:active{transform:scale(0.96);}
+  .btn.static{opacity:1;max-height:none;padding-top:12px;padding-bottom:12px;}
+  .btn.ghost{background:transparent;border:1.5px solid var(--primary);color:var(--primary);box-shadow:none;}
+  .btn.block{width:100%;}
+  .upload{
+    display:flex;align-items:center;justify-content:center;gap:8px;background:var(--primary-soft);
+    border:1.5px dashed #c7cbf7;color:var(--primary);padding:13px 16px;border-radius:12px;
+    font-size:13.5px;cursor:pointer;width:100%;font-weight:600;font-family:'Poppins',sans-serif;
+    transition:background-color .2s ease, transform .1s ease;
+  }
+  .upload:active{transform:scale(0.98);}
+
+  input[type=text], input[type=number], textarea, select{
+    width:100%;background:#fbfbfd;border:1.5px solid var(--line);color:var(--ink);
+    border-radius:10px;padding:10px 12px;font-size:13.5px;font-family:'Poppins',sans-serif;
+    transition:border-color .18s ease, box-shadow .18s ease;
+  }
+  input:focus, textarea:focus, select:focus{outline:none;border-color:var(--primary);box-shadow:0 0 0 3px var(--primary-soft);}
+  label.field{font-size:12px;color:var(--mute);display:block;margin-bottom:10px;font-weight:500;}
+  label.field input, label.field select, label.field textarea{margin-top:5px;}
+
+  .progressbar-outer{height:8px;background:var(--primary-soft);border-radius:6px;overflow:hidden;}
+  .progressbar-inner{height:100%;background:linear-gradient(90deg,var(--primary),#7c74f0);border-radius:6px;width:0%;transition:width .7s var(--ease);}
+
+  .segbtn{padding:9px 14px;border-radius:10px;font-size:12.5px;font-weight:600;cursor:pointer;
+    border:1.5px solid var(--line);background:#fbfbfd;color:var(--sub);font-family:'Poppins',sans-serif;
+    transition:background-color .2s ease, border-color .2s ease, color .2s ease, transform .1s ease;}
+  .segbtn:active{transform:scale(0.96);}
+  .segbtn.active{border-color:var(--primary);background:var(--primary-soft);color:var(--primary);}
+
+  ::-webkit-scrollbar{height:0;width:0;}
+</style>
+</head>
+<body>
+
+<div class="header">
+  <p class="eyebrow">Beginner → Industry Ready</p>
+  <h1 class="display">MECHANICAL DESIGN ACADEMY</h1>
+</div>
+
+<div class="tabs" id="tabs"></div>
+<div class="wrap" id="app"></div>
+
+<script>
+/* ============================== DATA ============================== */
+const CATEGORIES = ["Fundamentals","Engineering Drawing","GD&T","Machine Design","DFM/DFA","Automotive Plastic Design","BIW & Fixtures","SPM Design","Mould Design","Sheet Metal"];
+const READY = new Set(["Fundamentals","Engineering Drawing","GD&T","Machine Design"]);
+
+const TOPICS = [
+  {
+    id:"stress-strain", category:"Fundamentals", title:"Stress & Strain (Tensile Behavior)",
+    simple:"जेव्हा एखाद्या भागावर ओढ (pull) किंवा दाब (push) येतो, तेव्हा तो किती ताणला जातो आणि आतून किती force सहन करतो — हेच stress आणि strain सांगतात. Stress = load किती जोरात लागतंय, Strain = भाग किती stretch झाला.",
+    technical:"Engineering stress σ = F/A₀ (force over original cross-sectional area). Engineering strain ε = ΔL/L₀. Elastic region मध्ये Hooke's Law लागू होतो: σ = Eε. Yield strength च्या पुढे plastic (कायमस्वरूपी) deformation सुरू होतं.",
+    whyWhere:"Shafts, brackets, fasteners, chassis members — प्रत्येक load-bearing component stress-strain behavior वापरून size केला जातो, यामुळे yielding किंवा fracture टाळता येतं.",
+    industryExample:"BIW मधलं chassis mounting bracket vibration + static load खाली permanent deformation शिवाय टिकावं लागतं — त्यासाठी operating stress yield strength पेक्षा FOS सह कमी ठेवतात.",
+    calc:"Steel rod, A₀ = 100 mm², F = 15,000 N → σ = 15000/100 = 150 MPa. Mild steel याचा yield ≈ 250 MPa, त्यामुळे part अजून elastic (safe) region मध्ये आहे.",
+    mistakes:["Engineering stress आणि true stress मध्ये गल्लत करणे","Fillet/hole जवळचा stress concentration दुर्लक्षित करणे","Design limit म्हणून UTS वापरणे, yield नाही","MPa (N/mm²) आणि Pa (N/m²) मध्ये गोंधळ"],
+    interview:["Stress आणि Strain मध्ये फरक काय?","Elastic आणि Plastic deformation मध्ये फरक सांग.","Hooke's Law आणि त्याची मर्यादा explain कर.","Design साठी yield strength का वापरतात, UTS का नाही?"],
+    quiz:[
+      {q:"Engineering stress ची formula कोणती?", opts:["F×A₀","F/A₀","A₀/F","F+A₀"], a:1},
+      {q:"Hooke's Law कुठे लागू होतं?", opts:["Plastic region","Elastic region","Fracture point","Necking region"], a:1},
+      {q:"Modulus of Elasticity (E) म्हणजे काय?", opts:["σ×ε","σ/ε","ε/σ","F/L"], a:1},
+    ],
+    practice:"एका bracket वर 8000 N load आहे, cross-section 40 mm² आहे. σ काढा आणि तो Aluminum 6061 (yield = 276 MPa) साठी सुरक्षित आहे का ठरवा (FOS ≥ 2)."
+  },
+  {
+    id:"projection", category:"Engineering Drawing", title:"First Angle vs Third Angle Projection",
+    simple:"Drawing मध्ये एखादी वस्तू वेगवेगळ्या दिशेने कशी दिसते हे दाखवायची पद्धत. जगात दोन systems वापरतात — First Angle (India/Europe) आणि Third Angle (USA).",
+    technical:"First Angle मध्ये object observer आणि plane मध्ये असतो; view त्याच्या मागच्या plane वर project होतो. Third Angle मध्ये plane observer आणि object मध्ये असतो, त्यामुळे प्रत्येक view त्या बाजूने जे दिसतं तेच दाखवते. Title block वरचा truncated-cone symbol system ओळखतो.",
+    whyWhere:"चुकीची projection manufacturing misread ला कारण ठरते — भारतीय/युरोपियन suppliers (First Angle) आणि US OEMs (Third Angle) मध्ये drawings जातात तेव्हा हे critical आहे.",
+    industryExample:"Pune मधला supplier US Tier-1 OEM ला drawings पाठवताना First Angle चं Third Angle मध्ये convert करतो, नाहीतर part mirror होऊन चुकीचा बनतो.",
+    calc:"Numeric calculation नाही — projection ही एक drawing convention आहे. Release करण्यापूर्वी title block मधला symbol नेहमी check करा.",
+    mistakes:["Title block वर projection symbol विसरणे","एकाच sheet वर First आणि Third Angle mix करणे","Front view च्या तुलनेत top/side view चुकीच्या जागी ठेवणे"],
+    interview:["First Angle आणि Third Angle Projection मधला फरक सांग.","भारतात कोणती projection system standard आहे?","Projection symbol कुठे आणि कसा दाखवतात?"],
+    quiz:[
+      {q:"India मध्ये कोणती projection system standard आहे?", opts:["First Angle","Third Angle","दोन्ही सारख्याच","कोणतीच नाही"], a:0},
+      {q:"USA मध्ये कोणती system common आहे?", opts:["First Angle","Third Angle","Isometric only","Oblique"], a:1},
+      {q:"Projection system कशावरून ओळखतात?", opts:["Sheet size","Title block symbol","Line thickness","Scale"], a:1},
+    ],
+    practice:"एका साध्या L-bracket चं First Angle projection मध्ये Front, Top, Side view काढा."
+  },
+  {
+    id:"flatness-position", category:"GD&T", title:"Flatness & Position Tolerance",
+    simple:"GD&T म्हणजे भाग किती अचूक बनवायचा हे सांगायची भाषा — फक्त size नाही, तर shape, location सुद्धा. Flatness पृष्ठभाग किती सपाट आहे ते सांगते; Position hole बरोबर जागी आहे का ते सांगते.",
+    technical:"Flatness कोणत्याही datum शिवाय surface form control करते — सगळे points दोन parallel planes मध्ये असावे लागतात. Position tolerance (ASME Y14.5) datums च्या सापेक्ष feature location control करते; MMC/RFS modifiers bonus tolerance ठरवतात.",
+    whyWhere:"Sealing/mating surface (flatness) किंवा bolted assembly साठी hole pattern (position) interchangeability साठी वापरतात — engine blocks, gaskets, fixture plates, BIW hole patterns.",
+    industryExample:"Engine block gasket surface ला tight flatness callout (उदा. 0.05mm) लागतो leak टाळण्यासाठी; BIW fixture plate वरचे bolt-hole robotic assembly साठी position tolerance वापरतात.",
+    calc:"⌀0.3 position MMC वर म्हणजे hole axis datum च्या सापेक्ष 0.3mm diameter cylinder मध्ये असावा — hole MMC size पासून दूर गेला की bonus tolerance मिळतो.",
+    mistakes:["Perpendicularity हवं असताना flatness वापरणे","Position callout वर Datum Reference Frame मिस करणे","MMC आणि RFS मध्ये गोंधळ","Process capability पेक्षा tight tolerance देणे"],
+    interview:["Flatness आणि Straightness मध्ये फरक काय?","Position tolerance मध्ये MMC म्हणजे काय?","Datum Reference Frame का महत्त्वाचं आहे?","Bonus tolerance कसा calculate करतात?"],
+    quiz:[
+      {q:"Flatness कशाचं control करते?", opts:["Location","Orientation","Surface flatness","Size"], a:2},
+      {q:"MMC म्हणजे काय?", opts:["Maximum Material Condition","Minimum Machining Cost","Mean Measured Center","Material Match Code"], a:0},
+      {q:"Position tolerance zone कोणत्या आकाराचं असतं?", opts:["Square","Cylindrical","Flat","Triangular"], a:1},
+    ],
+    practice:"एका plate वर bolt pattern साठी 4 holes आहेत — ⌀0.2 MMC position tolerance datums A,B,C वापरून कसं callout कराल ते sketch करा."
+  },
+  {
+    id:"factor-of-safety", category:"Machine Design", title:"Factor of Safety",
+    simple:"Design करताना भाग प्रत्यक्ष load पेक्षा जास्त strong ठेवतात, म्हणजे अचानक जास्त load आलं तरी part फेल होणार नाही. हा extra buffer म्हणजे Factor of Safety (FOS).",
+    technical:"FOS = Failure stress (yield/UTS) / Allowable design stress. Load certainty, material consistency, failure consequence, आणि duty cycle (static vs fatigue) वर निवड अवलंबून असते. Typical: 1.5–2 reliable static loads साठी, 3–4+ safety-critical/dynamic loads साठी.",
+    whyWhere:"Shafts, brackets, lifting fixtures, pressure vessels — प्रत्येक load-bearing design मध्ये load estimation, material variation, manufacturing defects ची uncertainty शोषण्यासाठी वापरतात.",
+    industryExample:"BIW line वरचं lifting fixture FOS ≥ 4 सह design करतात (safety-critical handling) कारण failure मुळे injury आणि line stoppage होऊ शकते.",
+    calc:"Material yield = 250 MPa, allowable design stress = 100 MPa → FOS = 250/100 = 2.5.",
+    mistakes:["Fatigue दुर्लक्षित करून सगळ्या loads साठी एकच FOS वापरणे","FOS लावताना stress concentration दुर्लक्षित करणे","Ductile static design साठी yield ऐवजी UTS वापरणे","खूप जास्त FOS मुळे अनावश्यक वजन/cost वाढणे"],
+    interview:["Factor of Safety कसा ठरवतात?","Static आणि Fatigue loading साठी FOS वेगळा का असतो?","जास्त FOS वापरण्याचे तोटे काय?"],
+    quiz:[
+      {q:"FOS ची formula कोणती?", opts:["Allowable/Failure","Failure/Allowable","Failure×Allowable","Failure−Allowable"], a:1},
+      {q:"Safety-critical lifting fixture साठी FOS साधारण किती?", opts:["1.0","1.2","4 किंवा जास्त","0.5"], a:2},
+      {q:"जास्त FOS चा तोटा काय?", opts:["जास्त वजन/cost","कमी strength","जास्त failure","काहीच नाही"], a:0},
+    ],
+    practice:"एका shaft चं yield strength 400 MPa आहे आणि FOS 2.5 हवा आहे. Allowable design stress काढा."
+  },
+];
+
+const CAD_REFS = [
+  {name:"AutoCAD", tips:["L = Line, C = Circle, TR = Trim, EX = Extend","Layers शिस्तीत ठेवा — manufacturing/annotation वेगळे","XREF वापरून मोठ्या assemblies manage करा"]},
+  {name:"CATIA", tips:["Part Design → Sketcher constraints आधी पूर्ण lock करा","Generative Shape Design surfacing साठी वापरतात","Product structure (CATProduct) मध्ये assembly constraints नीट define करा"]},
+  {name:"Siemens NX", tips:["Synchronous Modeling edits जलद करतो, history-free","WAVE links वापरून multi-body design सोपं होतं","Sheet Metal module मध्ये bend allowance auto-calculate होतो"]},
+  {name:"Creo (Pro/E)", tips:["Parametric features — sketch पूर्ण constrained ठेवा","Family Table variants (fasteners, sizes) साठी उपयुक्त","Relations parametric design intent capture करतात"]},
+  {name:"SolidWorks", tips:["Feature tree top-down design साठी वापरा","Configurations एकाच part चे variants बनवतात","SimulationXpress quick stress check साठी उपयुक्त"]},
+];
+
+const PROJECTS = [
+  {id:"p1", title:"Sensor Mounting Bracket", brief:"Load, material आणि space constraint दिलेले असताना bracket design करा — stress check, drawing, GD&T callouts सह."},
+  {id:"p2", title:"Machined Plate — GD&T Callout", brief:"Bolt-pattern plate साठी पूर्ण GD&T scheme तयार करा — datums, flatness, position tolerance."},
+  {id:"p3", title:"Plastic Housing — DFM Review", brief:"Plastic housing design वर wall thickness, draft angle, rib design साठी DFM issues शोधा आणि सुधारणा सुचवा."},
+];
+
+const GDT_SYMBOLS = [
+  {sym:"⏤", name:"Straightness", meaning:"Form — रेषा किती सरळ आहे"},
+  {sym:"⏥", name:"Flatness", meaning:"Form — पृष्ठभाग किती सपाट आहे"},
+  {sym:"◯", name:"Circularity", meaning:"Form — cross-section किती गोल आहे"},
+  {sym:"⌭", name:"Cylindricity", meaning:"Form — पृष्ठभाग perfect cylinder किती आहे"},
+  {sym:"⌒", name:"Profile of a Line", meaning:"Profile — 2D profile control"},
+  {sym:"⌓", name:"Profile of a Surface", meaning:"Profile — 3D surface profile control"},
+  {sym:"⟂", name:"Perpendicularity", meaning:"Orientation — 90° अचूकता"},
+  {sym:"∠", name:"Angularity", meaning:"Orientation — दिलेल्या angle ची अचूकता"},
+  {sym:"∥", name:"Parallelism", meaning:"Orientation — datum ला parallel असणे"},
+  {sym:"⌖", name:"Position", meaning:"Location — feature ची exact जागा"},
+  {sym:"◎", name:"Concentricity", meaning:"Location — दोन्ही axis एकाच center वर"},
+  {sym:"⌯", name:"Symmetry", meaning:"Location — datum plane भोवती symmetry"},
+  {sym:"↗", name:"Circular Runout", meaning:"Runout — rotation मधली variation"},
+  {sym:"⌰", name:"Total Runout", meaning:"Runout — संपूर्ण पृष्ठभागावरची variation"},
+];
+
+const TABS = [
+  {id:"learn", label:"Learn"}, {id:"drawings", label:"Drawings"}, {id:"practice", label:"Practice"},
+  {id:"projects", label:"Projects"}, {id:"cad", label:"CAD"}, {id:"gdt", label:"GD&T"},
+  {id:"interview", label:"Interview"}, {id:"quiz", label:"Quiz"}, {id:"calc", label:"Calculator"},
+  {id:"mycontent", label:"My Content"}, {id:"progress", label:"Progress"},
+];
+
+/* ============================== PERSISTENCE (localStorage) ============================== */
+function loadState() {
+  try {
+    const raw = localStorage.getItem("mda_state");
+    if (raw) return JSON.parse(raw);
+  } catch(e) {}
+  return { progress:{topics:{},practice:{},projects:{},quizScores:{}}, content:[] };
+}
+function saveState() {
+  try { localStorage.setItem("mda_state", JSON.stringify(state)); } catch(e) {}
+}
+
+let state = loadState();
+let tab = "learn";
+let nav = {};
+
+const app = document.getElementById("app");
+const tabsEl = document.getElementById("tabs");
+
+/* ============================== TAB BAR (built once, mutated after) ============================== */
+function buildTabs(){
+  tabsEl.innerHTML = `<div class="tab-indicator" id="tabIndicator"></div>` + TABS.map(t => `
+    <button class="tab" data-tab="${t.id}" onclick="setTab('${t.id}')">${t.label}</button>
+  `).join('');
+  updateActiveClasses();
+  requestAnimationFrame(() => updateIndicator(false));
+}
+function updateActiveClasses(){
+  tabsEl.querySelectorAll('.tab').forEach(btn => {
+    btn.classList.toggle('active', btn.dataset.tab === tab);
+  });
+}
+function updateIndicator(animate){
+  const active = tabsEl.querySelector('.tab[data-tab="'+tab+'"]');
+  const indicator = document.getElementById('tabIndicator');
+  if(!active || !indicator) return;
+  if(!animate) indicator.style.transition = 'none';
+  else indicator.style.transition = '';
+  indicator.style.width = active.offsetWidth + 'px';
+  indicator.style.transform = 'translateX(' + active.offsetLeft + 'px)';
+  if(!animate) requestAnimationFrame(()=>{ indicator.style.transition=''; });
+}
+function setTab(id){
+  if(id === tab) return;
+  tab = id;
+  updateActiveClasses();
+  updateIndicator(true);
+  renderContent();
+}
+
+/* ============================== CONTENT RENDER + page transition ============================== */
+function animateIn(){
+  app.classList.remove('page-enter');
+  void app.offsetWidth;
+  app.classList.add('page-enter');
+}
+function renderContent(){
+  if(tab==="learn") renderLearn();
+  else if(tab==="drawings") renderDrawings();
+  else if(tab==="practice") renderPractice();
+  else if(tab==="projects") renderProjects();
+  else if(tab==="cad") renderCAD();
+  else if(tab==="gdt") renderGDT();
+  else if(tab==="interview") renderInterview();
+  else if(tab==="quiz") renderQuiz();
+  else if(tab==="calc") renderCalc();
+  else if(tab==="mycontent") renderMyContent();
+  else if(tab==="progress") renderProgress();
+  animateIn();
+}
+
+/* ============================== LEARN ============================== */
+function renderLearn(){
+  const st = nav.learn || {};
+  if(st.topicId){
+    const topic = TOPICS.find(t=>t.id===st.topicId);
+    app.innerHTML = `<button class="backbtn" onclick="learnBack()">← ${st.cat}</button><div class="panel" id="topicDetail"></div>`;
+    renderTopicDetail(topic);
+    return;
+  }
+  if(st.cat){
+    const topics = TOPICS.filter(t=>t.category===st.cat);
+    const ready = READY.has(st.cat);
+    app.innerHTML = `
+      <button class="backbtn" onclick="learnBack()">← Categories</button>
+      <p class="eyebrow" style="color:var(--mute);">${st.cat}</p>
+      ${ready ? topics.map(t=>`
+        <button class="row" onclick="openTopic('${st.cat}','${t.id}')">
+          <span style="font-size:14px;font-weight:600;">${t.title}</span>
+          <span style="color:${state.progress.topics[t.id]?'var(--green)':'var(--mute)'};font-size:15px;">${state.progress.topics[t.id]?'✓':'→'}</span>
+        </button>
+      `).join('') : `<div class="panel" style="text-align:center;padding:28px;"><p style="font-size:13.5px;color:var(--sub);margin:0;">${st.cat} module लवकरच येईल — curriculum slot तयार आहे, content भरायचं बाकी आहे.</p></div>`}
+    `;
+    return;
+  }
+  app.innerHTML = CATEGORIES.map(c=>{
+    const total = TOPICS.filter(t=>t.category===c).length;
+    const ready = READY.has(c);
+    return `
+      <button class="row" onclick="openCat('${c}')">
+        <div>
+          <div style="font-size:14.5px;font-weight:600;">${c}</div>
+          <div style="font-size:11.5px;color:var(--mute);margin-top:2px;">${ready?total+' topic'+(total!==1?'s':''):'coming soon'}</div>
+        </div>
+        <span style="color:var(--mute);font-size:15px;">${ready?'→':'🔒'}</span>
+      </button>
+    `;
+  }).join('');
+}
+function openCat(c){ nav.learn = {cat:c}; renderContent(); }
+function openTopic(cat,id){ nav.learn = {cat, topicId:id}; renderContent(); }
+function learnBack(){
+  if(nav.learn && nav.learn.topicId){ nav.learn = {cat:nav.learn.cat}; }
+  else nav.learn = {};
+  renderContent();
+}
+
+let topicQuizState = {};
+function renderTopicDetail(topic){
+  const done = !!state.progress.topics[topic.id];
+  topicQuizState[topic.id] = topicQuizState[topic.id] || {i:0, answers:[], doneQ:false};
+
+  const sections = [
+    ["1 · Simple Explanation", topic.simple],
+    ["2 · Technical Explanation", topic.technical],
+    ["3 · Why / Where Used", topic.whyWhere],
+    ["4 · Practical Industry Example", topic.industryExample],
+    ["5 · Calculation", topic.calc],
+    ["7 · Common Mistakes", "<ul style='margin:0;padding-left:18px;'>"+topic.mistakes.map(m=>`<li style="margin-bottom:6px;">${m}</li>`).join('')+"</ul>"],
+    ["8 · Interview Questions", "<ul style='margin:0;padding-left:18px;'>"+topic.interview.map(m=>`<li style="margin-bottom:6px;">${m}</li>`).join('')+"</ul>"],
+    ["10 · Practice Task", topic.practice],
+  ];
+
+  document.getElementById("topicDetail").innerHTML = `
+    <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:6px;">
+      <span class="pill pill-primary">${topic.category}</span>
+      <button onclick="toggleTopicDone('${topic.id}')" style="background:none;border:none;cursor:pointer;color:${done?'var(--green)':'var(--mute)'};font-size:12px;font-family:'Poppins',sans-serif;transition:color .2s ease;">${done?'✓ Completed':'○ Mark complete'}</button>
+    </div>
+    <h2 class="display" style="font-size:22px;font-weight:700;margin:6px 0 14px;">${topic.title}</h2>
+    ${sections.map(([title,body])=>`
+      <div class="section">
+        <div class="section-head">${title}</div>
+        <div class="section-body">${body}</div>
+      </div>
+    `).join('')}
+    <div class="section">
+      <div class="section-head">6 · Engineering Drawing / Diagram</div>
+      <div class="section-body">इथे reference diagram बघण्यासाठी My Content मध्ये स्वतःचं drawing/sketch upload करून जोडू शकता.</div>
+    </div>
+    <div class="section">
+      <div class="section-head">9 · Quiz</div>
+      <div class="section-body" id="quizBody-${topic.id}"></div>
+    </div>
+  `;
+  renderInlineQuiz(topic, true);
+}
+function toggleTopicDone(id){
+  if(state.progress.topics[id]) delete state.progress.topics[id];
+  else state.progress.topics[id] = true;
+  saveState(); renderContent();
+}
+
+function optionsHtml(topic, q, qid){
+  return q.opts.map((opt,idx)=>`<button class="opt" data-idx="${idx}" onclick="answerQuiz('${qid}',${idx},this)">${opt}</button>`).join('');
+}
+function applyAnswerFeedback(optsWrapEl, correctIdx, chosenIdx){
+  optsWrapEl.querySelectorAll('.opt').forEach(b=>{
+    b.classList.add('disabled');
+    const bi = +b.dataset.idx;
+    if(bi === correctIdx) b.classList.add('correct');
+    else if(bi === chosenIdx) b.classList.add('wrong');
+  });
+}
+
+function renderInlineQuiz(topic){
+  const qs = topicQuizState[topic.id];
+  const body = document.getElementById("quizBody-"+topic.id);
+  if(!body) return;
+  if(qs.doneQ){
+    const score = qs.answers.filter((a,i)=>a===topic.quiz[i].a).length;
+    body.innerHTML = `<div style="text-align:center;padding:8px 0;" class="page-enter"><p class="display" style="font-size:32px;color:var(--primary);margin:0;font-weight:700;">${Math.round(score/topic.quiz.length*100)}%</p><p style="font-size:12px;color:var(--mute);">${score}/${topic.quiz.length} बरोबर</p></div>`;
+    return;
+  }
+  const q = topic.quiz[qs.i];
+  body.innerHTML = `
+    <p style="font-size:12.5px;color:var(--mute);margin-bottom:8px;">प्रश्न ${qs.i+1} / ${topic.quiz.length}</p>
+    <p style="font-size:14.5px;font-weight:500;color:var(--ink);margin-bottom:10px;">${q.q}</p>
+    <div id="opts-inline-${topic.id}">${optionsHtml(topic,q,'inline-'+topic.id)}</div>
+    <button class="btn hidden" id="next-inline-${topic.id}" onclick="nextInline('${topic.id}')">${qs.i===topic.quiz.length-1?'Result':'Next'}</button>
+  `;
+}
+function answerQuiz(qid, idx, btnEl){
+  if(qid.startsWith('inline-')){
+    const id = qid.replace('inline-','');
+    const qs = topicQuizState[id];
+    if(qs.answers[qs.i] !== undefined) return;
+    qs.answers[qs.i] = idx;
+    const topic = TOPICS.find(t=>t.id===id);
+    const q = topic.quiz[qs.i];
+    applyAnswerFeedback(btnEl.parentElement, q.a, idx);
+    const nextBtn = document.getElementById('next-inline-'+id);
+    if(nextBtn) nextBtn.classList.add('shown');
+  } else if(qid === 'standalone'){
+    const qs = quizNav.state;
+    if(qs.answers[qs.i] !== undefined) return;
+    qs.answers[qs.i] = idx;
+    const topic = TOPICS.find(t=>t.id===quizNav.topicId);
+    const q = topic.quiz[qs.i];
+    applyAnswerFeedback(btnEl.parentElement, q.a, idx);
+    const nextBtn = document.getElementById('next-standalone');
+    if(nextBtn) nextBtn.classList.add('shown');
+  }
+}
+function nextInline(id){
+  const qs = topicQuizState[id];
+  const topic = TOPICS.find(t=>t.id===id);
+  if(qs.i<topic.quiz.length-1) qs.i++;
+  else qs.doneQ = true;
+  renderInlineQuiz(topic);
+}
+
+/* ============================== DRAWINGS (gallery, no AI) ============================== */
+function renderDrawings(){
+  const imgs = state.content.filter(c=>c.type==="image");
+  app.innerHTML = `
+    <p class="eyebrow" style="color:var(--mute);">Drawings & CAD Screenshots</p>
+    <div class="panel">
+      <p style="font-size:13px;color:var(--sub);line-height:1.6;margin:0 0 10px;">
+        हे standalone version आहे — AI Drawing Analysis इथे उपलब्ध नाही (त्यासाठी Claude backend लागतो).
+        इथे तुम्ही स्वतःचे drawings/CAD screenshots "My Content" tab मधून upload करून topic-wise organize करू शकता, आणि ते इथे गॅलरी म्हणून दिसतील.
+      </p>
+      <button class="btn ghost block static" onclick="setTab('mycontent')">My Content कडे जा</button>
+    </div>
+    ${imgs.length===0 ? `<p style="font-size:13px;color:var(--mute);text-align:center;margin-top:16px;">अजून कोणतंही drawing upload केलेलं नाही.</p>` :
+      imgs.map(item=>`
+        <div class="panel">
+          <span class="pill pill-steel">${item.topic}</span>
+          <p style="font-size:14px;font-weight:600;margin:8px 0 6px;">${item.title}</p>
+          <img src="data:${item.mime};base64,${item.data}" style="width:100%;border-radius:10px;" />
+        </div>
+      `).join('')
+    }
+  `;
+}
+
+/* ============================== PRACTICE ============================== */
+function renderPractice(){
+  app.innerHTML = `<p class="eyebrow" style="color:var(--mute);">Practice Tasks</p>` + TOPICS.map(t=>{
+    const done = !!state.progress.practice[t.id];
+    return `
+      <div class="panel">
+        <span class="pill pill-primary">${t.category}</span>
+        <p style="font-size:14px;font-weight:600;margin:8px 0 6px;">${t.title}</p>
+        <p style="font-size:13px;color:var(--sub);line-height:1.6;margin:0 0 10px;">${t.practice}</p>
+        <button onclick="togglePractice('${t.id}')" style="background:none;border:none;cursor:pointer;color:${done?'var(--green)':'var(--mute)'};font-size:12px;font-family:'Poppins',sans-serif;transition:color .2s ease;">${done?'✓ Done':'○ Mark done'}</button>
+      </div>
+    `;
+  }).join('');
+}
+function togglePractice(id){
+  if(state.progress.practice[id]) delete state.progress.practice[id];
+  else state.progress.practice[id]=true;
+  saveState(); renderContent();
+}
+
+/* ============================== PROJECTS ============================== */
+function renderProjects(){
+  app.innerHTML = `<p class="eyebrow" style="color:var(--mute);">Practical Projects</p>` + PROJECTS.map(p=>{
+    const done = !!state.progress.projects[p.id];
+    return `
+      <div class="panel">
+        <p style="font-size:15px;font-weight:600;margin:0 0 6px;">${p.title}</p>
+        <p style="font-size:13px;color:var(--sub);line-height:1.6;margin:0 0 10px;">${p.brief}</p>
+        <button onclick="toggleProject('${p.id}')" style="background:none;border:none;cursor:pointer;color:${done?'var(--green)':'var(--mute)'};font-size:12px;font-family:'Poppins',sans-serif;transition:color .2s ease;">${done?'✓ Completed':'○ Mark complete'}</button>
+      </div>
+    `;
+  }).join('');
+}
+function toggleProject(id){
+  if(state.progress.projects[id]) delete state.progress.projects[id];
+  else state.progress.projects[id]=true;
+  saveState(); renderContent();
+}
+
+/* ============================== CAD ============================== */
+function renderCAD(){
+  app.innerHTML = `<p class="eyebrow" style="color:var(--mute);">CAD Software Reference</p>` + CAD_REFS.map(c=>`
+    <div class="panel">
+      <p style="font-size:15px;font-weight:600;margin:0 0 8px;">${c.name}</p>
+      <ul style="margin:0;padding-left:18px;font-size:13px;color:var(--sub);line-height:1.8;">
+        ${c.tips.map(t=>`<li>${t}</li>`).join('')}
+      </ul>
+    </div>
+  `).join('');
+}
+
+/* ============================== GD&T ============================== */
+function renderGDT(){
+  app.innerHTML = `<p class="eyebrow" style="color:var(--mute);">GD&T Symbol Reference</p>` + GDT_SYMBOLS.map(g=>`
+    <div class="panel" style="display:flex;align-items:center;gap:14px;padding:12px 16px;">
+      <span class="mono" style="font-size:22px;color:var(--primary);min-width:30px;">${g.sym}</span>
+      <div>
+        <div style="font-size:13.5px;font-weight:600;">${g.name}</div>
+        <div style="font-size:12px;color:var(--mute);">${g.meaning}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+/* ============================== INTERVIEW ============================== */
+let interviewOpen = null;
+function renderInterview(){
+  const items = TOPICS.flatMap(t=>t.interview.map((q,i)=>({id:t.id+'-'+i,q,cat:t.category,hint:t.technical})));
+  app.innerHTML = `<p class="eyebrow" style="color:var(--mute);">Interview Preparation</p>` + items.map(it=>`
+    <div class="panel" style="cursor:pointer;" onclick="toggleInterview('${it.id}')">
+      <span class="pill pill-primary">${it.cat}</span>
+      <p style="font-size:13.5px;font-weight:600;margin:6px 0 0;">${it.q}</p>
+      ${interviewOpen===it.id?`<p style="font-size:12.5px;color:var(--sub);margin-top:8px;line-height:1.6;" class="page-enter">${it.hint}</p>`:''}
+    </div>
+  `).join('');
+}
+function toggleInterview(id){ interviewOpen = interviewOpen===id?null:id; renderContent(); }
+
+/* ============================== QUIZ ============================== */
+let quizNav = {};
+function renderQuiz(){
+  if(!quizNav.topicId){
+    app.innerHTML = `<p class="eyebrow" style="color:var(--mute);">Choose a Topic Quiz</p>` + TOPICS.map(t=>`
+      <button class="row" onclick="openQuiz('${t.id}')">
+        <div><div style="font-size:14px;font-weight:600;">${t.title}</div><div style="font-size:11.5px;color:var(--mute);">${t.quiz.length} questions</div></div>
+        ${state.progress.quizScores[t.id]!=null?`<span class="pill pill-green">${state.progress.quizScores[t.id]}%</span>`:`<span style="color:var(--mute);font-size:15px;">→</span>`}
+      </button>
+    `).join('');
+    return;
+  }
+  const topic = TOPICS.find(t=>t.id===quizNav.topicId);
+  quizNav.state = quizNav.state || {i:0, answers:[], done:false};
+  app.innerHTML = `<button class="backbtn" onclick="quizBack()">← All Quizzes</button><div class="panel" id="quizStandalone"></div>`;
+  renderStandaloneQuiz(topic);
+}
+function openQuiz(id){ quizNav = {topicId:id}; renderContent(); }
+function quizBack(){ quizNav = {}; renderContent(); }
+function renderStandaloneQuiz(topic){
+  const qs = quizNav.state;
+  const el = document.getElementById("quizStandalone");
+  if(qs.done){
+    const score = qs.answers.filter((a,i)=>a===topic.quiz[i].a).length;
+    const pct = Math.round(score/topic.quiz.length*100);
+    el.innerHTML = `<div style="text-align:center;padding:16px 0;" class="page-enter"><p class="display" style="font-size:38px;color:var(--primary);margin:0;font-weight:700;">${pct}%</p><p style="font-size:13px;color:var(--mute);">${score}/${topic.quiz.length} बरोबर — ${topic.title}</p></div>`;
+    return;
+  }
+  const q = topic.quiz[qs.i];
+  el.innerHTML = `
+    <p style="font-size:12.5px;color:var(--mute);margin-bottom:8px;">प्रश्न ${qs.i+1} / ${topic.quiz.length}</p>
+    <p style="font-size:15px;font-weight:600;margin-bottom:12px;">${q.q}</p>
+    <div id="opts-standalone">${optionsHtml(topic,q,'standalone')}</div>
+    <button class="btn hidden" id="next-standalone" onclick="nextStandalone('${topic.id}')">${qs.i===topic.quiz.length-1?'Finish':'Next'}</button>
+  `;
+}
+function nextStandalone(id){
+  const topic = TOPICS.find(t=>t.id===id);
+  const qs = quizNav.state;
+  if(qs.i<topic.quiz.length-1){ qs.i++; }
+  else {
+    const score = qs.answers.filter((a,i)=>a===topic.quiz[i].a).length;
+    state.progress.quizScores[id] = Math.round(score/topic.quiz.length*100);
+    saveState();
+    qs.done = true;
+  }
+  renderStandaloneQuiz(topic);
+}
+
+/* ============================== CALCULATOR ============================== */
+let calcTab = "stress";
+let calcVals = { F:15000, A:100, K:0.2, Fc:20000, d:10, P:500, L:400, E:200000, I:50000 };
+function renderCalc(){
+  app.innerHTML = `
+    <p class="eyebrow" style="color:var(--mute);">Engineering Calculators</p>
+    <div style="display:flex;gap:8px;margin-bottom:14px;flex-wrap:wrap;">
+      ${[["stress","Stress / Strain"],["torque","Bolt Torque"],["deflect","Beam Deflection"]].map(([k,l])=>`
+        <button onclick="setCalcTab('${k}')" class="segbtn ${calcTab===k?'active':''}">${l}</button>
+      `).join('')}
+    </div>
+    <div id="calcBody"></div>
+  `;
+  renderCalcBody();
+}
+function setCalcTab(k){ calcTab=k; renderCalc(); }
+function renderCalcBody(){
+  const el = document.getElementById("calcBody");
+  if(calcTab==="stress"){
+    const sigma = calcVals.A ? calcVals.F/calcVals.A : 0;
+    el.innerHTML = `<div class="panel">` + calcField("Force F","N","F") + calcField("Area A₀","mm²","A") + `</div>` + resultRow("σ = F / A₀", sigma.toFixed(2)+" MPa");
+  } else if(calcTab==="torque"){
+    const T = calcVals.K*calcVals.Fc*calcVals.d/1000;
+    el.innerHTML = `<div class="panel">` + calcField("Torque coefficient K","","K") + calcField("Clamp force F","N","Fc") + calcField("Bolt diameter d","mm","d") + `</div>` + resultRow("T = K·F·d", T.toFixed(2)+" N·m");
+  } else {
+    const delta = (calcVals.P*Math.pow(calcVals.L,3))/(48*calcVals.E*calcVals.I);
+    el.innerHTML = `<div class="panel">` + calcField("Point load P (center)","N","P") + calcField("Span L","mm","L") + calcField("Modulus E","MPa","E") + calcField("Moment of Inertia I","mm⁴","I") + `</div>` + resultRow("δ = PL³ / 48EI", delta.toFixed(4)+" mm");
+  }
+}
+function calcField(label,unit,key){
+  return `<label class="field">${label}${unit?` (${unit})`:''}<input type="number" value="${calcVals[key]}" oninput="updateCalc('${key}',this.value)" class="mono"></label>`;
+}
+function resultRow(label,value){
+  return `<div class="panel" style="display:flex;justify-content:space-between;align-items:center;background:var(--primary-soft);border-color:#dcdffa;"><span style="font-size:12.5px;color:var(--primary-dark);font-weight:500;">${label}</span><span class="mono" style="font-size:15px;font-weight:700;color:var(--primary);">${value}</span></div>`;
+}
+function updateCalc(key,val){ calcVals[key]=+val||0; renderCalcBody(); }
+
+/* ============================== MY CONTENT ============================== */
+let myContentMode = "note";
+let myContentForm = { topic: CATEGORIES[0], title:"", text:"" };
+function renderMyContent(){
+  app.innerHTML = `
+    <p class="eyebrow" style="color:var(--mute);">My Content</p>
+    <div class="panel">
+      <div style="display:flex;gap:8px;margin-bottom:14px;">
+        <button onclick="setMCMode('note')" class="segbtn ${myContentMode==='note'?'active':''}" style="flex:1;">Note</button>
+        <button onclick="setMCMode('image')" class="segbtn ${myContentMode==='image'?'active':''}" style="flex:1;">Image / Drawing</button>
+      </div>
+      <label class="field">Topic / Category
+        <select id="mcTopic" onchange="myContentForm.topic=this.value">
+          ${CATEGORIES.map(c=>`<option value="${c}" ${myContentForm.topic===c?'selected':''}>${c}</option>`).join('')}
+        </select>
+      </label>
+      ${myContentMode==="note" ? `
+        <input type="text" id="mcTitle" placeholder="Title" style="margin-bottom:8px;" oninput="myContentForm.title=this.value">
+        <textarea id="mcText" placeholder="तुमची note इथे लिहा..." rows="4" style="margin-bottom:10px;" oninput="myContentForm.text=this.value"></textarea>
+        <button class="btn block static" onclick="submitNote()">+ Add Note</button>
+      ` : `
+        <input type="file" id="mcFile" accept="image/*" style="display:none;" onchange="submitImage(event)">
+        <button class="upload" onclick="document.getElementById('mcFile').click()">⬆ Upload Image</button>
+      `}
+    </div>
+    <div id="mcList"></div>
+  `;
+  renderMCList();
+}
+function setMCMode(m){ myContentMode=m; renderContent(); }
+function renderMCList(){
+  const el = document.getElementById("mcList");
+  if(!el) return;
+  if(state.content.length===0){ el.innerHTML = `<p style="font-size:13px;color:var(--mute);text-align:center;">अजून काही add केलेलं नाही.</p>`; return; }
+  el.innerHTML = state.content.map(item=>`
+    <div class="panel">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;">
+        <div style="flex:1;">
+          <span class="pill pill-steel">${item.topic}</span>
+          <p style="font-size:14px;font-weight:600;margin:8px 0 4px;">${item.title}</p>
+          ${item.type==="note"?`<p style="font-size:13px;color:var(--sub);line-height:1.6;margin:0;">${item.text}</p>`:`<img src="data:${item.mime};base64,${item.data}" style="width:100%;border-radius:10px;margin-top:6px;">`}
+        </div>
+        <button onclick="removeContent('${item.id}')" style="background:none;border:none;color:var(--mute);cursor:pointer;margin-left:8px;font-size:16px;transition:color .2s ease, transform .1s ease;">✕</button>
+      </div>
+    </div>
+  `).join('');
+}
+function submitNote(){
+  if(!myContentForm.title.trim()) return;
+  state.content.unshift({ id:"n_"+Date.now(), type:"note", topic:myContentForm.topic, title:myContentForm.title, text:myContentForm.text });
+  saveState();
+  myContentForm.title=""; myContentForm.text="";
+  renderContent();
+}
+function submitImage(e){
+  const file = e.target.files[0];
+  if(!file) return;
+  if(file.size > 1.5*1024*1024){ alert("Image 1.5MB पेक्षा लहान असावी."); return; }
+  const reader = new FileReader();
+  reader.onload = () => {
+    const b64 = reader.result.split(",")[1];
+    state.content.unshift({ id:"i_"+Date.now(), type:"image", topic:myContentForm.topic, title:file.name, mime:file.type, data:b64 });
+    saveState();
+    renderContent();
+  };
+  reader.readAsDataURL(file);
+}
+function removeContent(id){ state.content = state.content.filter(c=>c.id!==id); saveState(); renderContent(); }
+
+/* ============================== PROGRESS ============================== */
+function renderProgress(){
+  const totalTopics = TOPICS.length;
+  const doneTopics = Object.keys(state.progress.topics).length;
+  const overallPct = totalTopics ? Math.round(doneTopics/totalTopics*100) : 0;
+  const scores = Object.values(state.progress.quizScores);
+  const avgQuiz = scores.length ? Math.round(scores.reduce((a,b)=>a+b,0)/scores.length) : null;
+
+  let catBars = "";
+  CATEGORIES.filter(c=>READY.has(c)).forEach(c=>{
+    const topics = TOPICS.filter(t=>t.category===c);
+    const done = topics.filter(t=>state.progress.topics[t.id]).length;
+    const pct = topics.length ? Math.round(done/topics.length*100) : 0;
+    catBars += `
+      <div style="margin-bottom:14px;">
+        <div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--sub);margin-bottom:5px;"><span style="font-weight:500;">${c}</span><span>${done}/${topics.length}</span></div>
+        <div class="progressbar-outer"><div class="progressbar-inner" data-target="${pct}"></div></div>
+      </div>
+    `;
+  });
+
+  app.innerHTML = `
+    <p class="eyebrow" style="color:var(--mute);">Your Progress</p>
+    <div class="panel" style="text-align:center;padding:26px 16px;">
+      <p class="display" style="font-size:42px;color:var(--primary);margin:0;font-weight:700;">${overallPct}%</p>
+      <p style="font-size:12.5px;color:var(--mute);margin-top:4px;">Topics Completed (${doneTopics}/${totalTopics})</p>
+      ${avgQuiz!=null?`<p style="font-size:12.5px;color:var(--sub);margin-top:10px;">Average quiz score: <b style="color:var(--green);">${avgQuiz}%</b></p>`:''}
+    </div>
+    <div class="panel">${catBars}</div>
+    <div class="panel">
+      <p style="font-size:12.5px;color:var(--mute);margin:0;">Projects completed: ${Object.keys(state.progress.projects).length}/${PROJECTS.length} · Practice tasks done: ${Object.keys(state.progress.practice).length}/${TOPICS.length}</p>
+    </div>
+  `;
+  requestAnimationFrame(()=>{
+    document.querySelectorAll('.progressbar-inner').forEach(el=>{
+      el.style.width = el.dataset.target + '%';
+    });
+  });
+}
+
+/* ============================== INIT ============================== */
+buildTabs();
+renderContent();
+window.addEventListener('resize', () => updateIndicator(false));
+</script>
+</body>
+</html>
